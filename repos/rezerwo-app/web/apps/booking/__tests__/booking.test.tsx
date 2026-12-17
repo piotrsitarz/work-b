@@ -18,6 +18,17 @@ describe("booking interactions", () => {
     expect(screen.getByLabelText("Koniec")).toBeInTheDocument();
   });
 
+  it("shows plain-language hints before and after choosing a room", async () => {
+    render(<BookingPage />);
+
+    expect(screen.getByRole("heading", { name: "Wybierz salę" })).toBeInTheDocument();
+    expect(screen.getByText("Wybierz salę z listy. Zobaczysz, kiedy jest wolna.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Wybierz Wisła" }));
+
+    expect(await screen.findByLabelText("Tytuł spotkania")).toHaveAttribute("placeholder", "Np. Spotkanie zespołu");
+  });
+
   it("creates a booking and displays it in Moje rezerwacje", async () => {
     render(<BookingPage />);
     fireEvent.click(screen.getByRole("button", { name: "Wybierz Wisła" }));
