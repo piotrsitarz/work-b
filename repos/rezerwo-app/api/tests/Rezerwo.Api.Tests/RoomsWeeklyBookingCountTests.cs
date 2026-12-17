@@ -133,6 +133,22 @@ public sealed class RoomsWeeklyBookingCountTests
     }
 
     [Test]
+    public async Task Rooms_list_returns_equipment_or_null_when_room_has_none()
+    {
+        using var app = new ApiFactory();
+        using var client = CreateClient(app);
+
+        var rooms = await client.GetFromJsonAsync<JsonElement[]>("/rooms?officeId=1");
+        var equipment = rooms!.ToDictionary(
+            r => r.GetProperty("id").GetInt32(),
+            r => r.GetProperty("equipment").Deserialize<string[]>()
+        );
+
+        Assert.That(equipment[2], Is.EqualTo(new[] { "wideokonferencja", "tablica" }), "Odra");
+        Assert.That(equipment[5], Is.Null, "Pilica has no equipment");
+    }
+
+    [Test]
     public async Task Weekly_booking_count_is_only_in_rooms_list()
     {
         using var app = new ApiFactory();
